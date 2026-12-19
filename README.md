@@ -1,129 +1,95 @@
-# Retail Sales KPI Analysis: SQL Server + R
+# Retail Sales Analysis (SQL Server)
 
-End-to-end commercial analysis of **1.07 million real B2B sales transactions** from a
-UK-based wholesaler of giftware and homeware (Dec 2009 – Dec 2011). The work follows the same
-workflow I used as a Data Analyst in FMCG: **load → validate → clean → model → KPI reporting →
-business recommendations**.
+At Fridal most of my work was sales reporting: cleaning the data, checking the numbers, and
+answering the same questions every month: are we growing, which products and customers matter,
+what's going wrong. I can't share that work, so I did a similar analysis on a public dataset.
 
-**Tools:** SQL Server (T-SQL: CTEs, window functions, views, star schema) · R (ggplot2, DBI/odbc) · Power BI (model and DAX measures in [`powerbi/`](powerbi/))
+The data is about 1 million sales lines from a UK online shop that sells gifts and homeware,
+mostly to small businesses (Dec 2009 to Dec 2011).
 
----
+**Tools:** SQL Server for loading, cleaning and the analysis. R for the charts. A Power BI version is in progress ([`powerbi/`](powerbi/)).
 
-## Business questions
+## Questions
 
-1. Is the business growing, and how seasonal is it?
-2. How concentrated are revenue by market and by product?
-3. Do new customers come back?
-4. Are returns a problem, and where do they come from?
-5. Can the raw data be trusted for reporting, and what had to be fixed first?
+1. Is revenue growing, and how seasonal is it?
+2. Which countries and products bring most of the revenue?
+3. Do customers come back?
+4. How much gets returned?
 
-## Key findings
+## What I found
 
-| # | Finding | So what? |
-|---|---|---|
-| 1 | **Revenue is flat: +1.9% year over year** (£9.32M → £9.49M, valid product sales). **Sep–Nov brings 36–37%** of annual revenue in both years. | Growth must come from somewhere new; stock and staffing for A-class products need to be ready by August. |
-| 2 | **UK = 85% of revenue.** Abroad, sales depend on very few accounts: **Ireland's £604k comes from 3 customers**. | Key-account risk. Losing the largest Irish customer would cost more than the whole Spanish market. |
-| 3 | **1,041 of 4,720 products (22%) generate 80% of revenue** (A class). 2,420 C-class products together make ~5%. | Prioritise availability of A products; review the long tail for range simplification. |
-| 4 | A typical 2010 new-customer cohort has only **~17–21% of customers buying in any later month**, while **returning customers bring 91%** of year-2 revenue. | Retention is worth more than acquisition: a win-back campaign for one-time buyers is the cheapest growth lever. |
-| 5 | **Returns run at a median 1.75% of revenue.** The two spikes are different: May 2010 = many small returns (broad issue), Apr 2011 = one customer cancelling a large order. | Investigate May 2010 root cause; treat Apr 2011 as an account-level event, not a quality problem. |
-| 6 | **Data quality:** 3.2% of rows were exact duplicates (the two source sheets overlap for 1–9 Dec 2010), 22.8% have no customer ID, and **£389k of sales were entered and cancelled the same day**. | Without these fixes, revenue *and* return rate would both have been overstated. |
+**Growth is small.** Jan-Nov revenue went from £8.60M in 2010 to £8.78M in 2011 (+2.1%).
+The business is very seasonal: Sep-Nov brings about 40% of the year's revenue, so stock for
+the best sellers needs to be ready by the end of summer.
 
-![Monthly revenue](images/01_monthly_revenue_yoy.png)
+![Monthly revenue](images/monthly_revenue.png)
 
-![Export markets](images/02_export_markets.png)
+**85% of revenue is from the UK.** Abroad, some markets depend on very few customers: Ireland
+is the biggest export market (£623k) and it's only 3 customers. Germany is smaller but has 107
+customers, so it's a much safer market.
 
-![Pareto](images/03_product_pareto.png)
+![Export markets](images/export_markets.png)
 
-![Cohort retention](images/04_cohort_retention.png)
+**A small part of the range makes most of the money.** 1,040 of the 4,724 products (22%) make
+80% of revenue. The top seller is the Regency 3-tier cake stand (£331k).
 
-> **Method note:** the data starts in Dec 2009, so the "2009-12 cohort" also contains
-> long-standing customers whose real first order was earlier. Its high retention is a
-> data artefact, so the averages above use only the 2010 cohorts.
+**Existing customers carry the business.** In 2011, 63% of customers (with an ID) had already
+bought in 2010, and they brought 81% of the 2011 revenue. Keeping customers matters more here
+than finding new ones.
 
-![Orders by weekday and hour](images/05_orders_weekday_hour.png)
+![New vs returning customers](images/new_vs_returning.png)
 
-![Return rate](images/06_return_rate.png)
+**Returns are normally around 2% of revenue.** There are two bad months. May 2010 (5.8%) has
+lots of smaller returns, so something more general went wrong. In April 2011 (6.5%) most of the
+returns come from a single invoice of £23k, so it's one customer's problem.
 
----
+![Return rate](images/return_rate.png)
 
-## Data-quality checks (before any KPI)
+Also: there are almost no orders on Saturdays (30 in two years), and Thursday is the busiest day.
 
-Every check is stored in the table `dq.check_results` with rows affected, severity and the
-decision taken. Full output: [`outputs/data_quality_report.csv`](outputs/data_quality_report.csv)
+## Data cleaning
 
-| Check | Rows | % | Decision |
-|---|---:|---:|---|
-| Exact duplicate rows | 34,335 | 3.22 | Keep first occurrence |
-| Overlap between source sheets (1–9 Dec 2010) | 22,523 | 2.11 | Root cause of ~2/3 of duplicates |
-| Missing customer ID | 243,007 | 22.77 | Keep for revenue; exclude from customer KPIs |
-| Cancellation lines | 19,494 | 1.83 | Reported separately as returns |
-| Negative qty, not a cancellation | 3,457 | 0.32 | Excluded (stock write-offs) |
-| Zero / negative price | 6,207 | 0.58 | Excluded |
-| Non-product codes (postage, fees, adjustments, tests) | 5,911 | 0.55 | Flagged and excluded from product KPIs |
-| Same-day order reversals | 3,381 | 0.32 | Both sides excluded (order-entry corrections) |
-| + 4 more (types, descriptions, price outliers) | | | see CSV |
+The full checks are in [`sql/02_data_cleaning.sql`](sql/02_data_cleaning.sql). The main issues:
 
-**Reconciliation:** every one of the 1,033,036 de-duplicated rows lands in exactly one bucket:
-1,001,574 valid sales + 16,317 returns + 5,799 non-product + 5,965 invalid + 3,381 reversals.
+| Issue | Rows | What I did |
+|---|---:|---|
+| Duplicate rows (the two Excel sheets overlap for 1-9 Dec 2010) | 34,335 | removed |
+| No customer ID | 243,007 (23%) | kept for revenue, left out of customer analysis |
+| Cancelled invoices (start with "C") | 19,494 | moved to a separate `returns` table |
+| Negative quantity, not a cancellation (damaged, lost...) | 3,457 | removed |
+| Price zero or negative | 6,207 | removed |
+| Postage, fees, manual adjustments, vouchers | about 5,900 | removed (not products) |
 
-## Data model
+One thing I only noticed during the analysis: the two biggest "returns" in the data
+(£168k and £77k) were huge orders cancelled 12-16 minutes after they were entered. They're
+clearly input mistakes, so I removed both the orders and the cancellations. Before that,
+Jan and Dec 2011 looked like disaster months for returns.
 
-```
-raw.online_retail        (text, exactly as received)
-        │  01_data_quality_checks.sql  → dq.check_results
-        ▼
-clean.sales_lines        (typed, de-duplicated, flagged; nothing silently deleted)
-        │  02_clean_and_model.sql
-        ▼
-mart.fact_sales   mart.fact_returns          ← facts
-mart.dim_product  mart.dim_customer  mart.dim_date   ← dimensions
-        │  03_kpi_views.sql
-        ▼
-mart.kpi_monthly · kpi_country · kpi_product_abc · kpi_cohort_retention
-mart.kpi_new_vs_returning · kpi_weekday_hour · kpi_top_returns
-```
-
-KPI definitions live in one place (the views), so R, Excel and Power BI all report the same numbers.
-
-## Repository structure
+## Files
 
 ```
-sql/
-  00_setup_and_load.sql      create DB + schemas, BULK INSERT, row-count reconciliation
-  01_data_quality_checks.sql 11 profiling checks logged to dq.check_results
-  02_clean_and_model.sql     clean layer, reversal detection, star schema, reconciliation
-  03_kpi_views.sql           KPI views (growth with LAG, Pareto with running SUM, cohorts)
-R/
-  01_prepare_raw.R           Excel workbook (2 sheets) → one tab-separated file
-  02_kpi_charts.R            reads KPI views via ODBC → charts + CSV outputs
-powerbi/                     data model, relationships and DAX measures for the dashboard
-images/                      charts used in this README
-outputs/                     small KPI tables (CSV)
+R/convert_to_csv.R        stacks the two Excel sheets into one file for SQL Server
+sql/01_load_data.sql      creates the database and loads the file
+sql/02_data_cleaning.sql  checks + clean `sales` and `returns` tables
+sql/03_analysis.sql       the queries for each question
+R/charts.R                charts from the saved query results (outputs/)
+powerbi/                  dashboard (in progress)
 ```
 
 ## How to run
 
-1. Download `online_retail_II.xlsx` from the [UCI repository](https://archive.ics.uci.edu/dataset/502/online+retail+ii) into `data/` (not committed, 45 MB).
-2. `Rscript R/01_prepare_raw.R data/online_retail_II.xlsx data/online_retail_ii_combined.tsv`
-3. Copy the `.tsv` to a folder the SQL Server service can read, then:
-   ```
-   sqlcmd -S localhost\SQLEXPRESS -E -C -i sql/00_setup_and_load.sql -v DataPath="C:\path\online_retail_ii_combined.tsv"
-   sqlcmd -S localhost\SQLEXPRESS -E -C -i sql/01_data_quality_checks.sql
-   sqlcmd -S localhost\SQLEXPRESS -E -C -i sql/02_clean_and_model.sql
-   sqlcmd -S localhost\SQLEXPRESS -E -C -i sql/03_kpi_views.sql
-   ```
-4. `Rscript R/02_kpi_charts.R`
-
-Tested on SQL Server 2025 Express and R 4.5.
+1. Download the data (see [`data/README.md`](data/README.md)) and run `R/convert_to_csv.R`.
+2. Run the three SQL files in order in SSMS. Change the file path in `01_load_data.sql` first.
+3. Save the results of queries Q1, Q2, Q4 and Q5 as CSV in `outputs/`, then run `R/charts.R`.
 
 ## Limitations
 
-- Revenue is in GBP at list price; no cost data, so no margin analysis.
-- 22.8% of lines have no customer ID, so customer KPIs cover known customers only.
-- The source has no product categories; ABC classification is used instead.
+- There's no cost data, so I can only look at revenue, not profit.
+- 23% of lines have no customer ID, so the customer numbers only cover known customers.
 
 ---
 
-**Data:** Chen, D. (2012). *Online Retail II* [Dataset]. UCI Machine Learning Repository. CC BY 4.0.
-**AI note:** built with an AI-assisted workflow (Claude Code). I framed the business questions,
-reviewed the data-quality rules, checked every figure against the SQL output, and wrote the conclusions.
+Data: Chen, D. (2012). *Online Retail II*. UCI Machine Learning Repository. CC BY 4.0.
+
+I used Claude Code (AI) to help write and debug parts of the code. The questions, the
+cleaning decisions and the conclusions are mine, and I checked the numbers against the SQL results.

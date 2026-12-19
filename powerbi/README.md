@@ -1,42 +1,31 @@
 # Power BI dashboard
 
-The dashboard connects directly to the SQL Server views, so it uses the same cleaned data
-and KPI definitions as the SQL and R analysis.
+📌 *To do: add `Retail_Sales.pbix` and screenshots here.*
 
-> 📌 **Dashboard file and screenshots:** `Retail_Sales_KPI.pbix` and `dashboard_*.png`
-> will be added to this folder.
+## Setup
 
-## 1. Connect
+1. Get Data → SQL Server → `localhost\SQLEXPRESS`, database `OnlineRetail`, Import.
+2. Load the `sales` and `returns` tables.
+3. Add a date table (Modeling → New table):
+   ```DAX
+   Calendar = CALENDAR ( DATE ( 2009, 12, 1 ), DATE ( 2011, 12, 31 ) )
+   ```
+   Mark it as a date table, then relate `Calendar[Date]` to `sales[order_date]` and `returns[return_date]`.
 
-*Get Data → SQL Server* → server `localhost\SQLEXPRESS`, database `RetailAnalytics`, mode **Import**.
-Load these objects:
+## Measures
 
-| Object | Role |
-|---|---|
-| `mart.fact_sales` | fact |
-| `mart.fact_returns` | fact |
-| `mart.dim_product` | dimension |
-| `mart.dim_customer` | dimension |
-| `mart.dim_date` | dimension (mark as date table on `date`) |
-
-## 2. Relationships (star schema, single direction, many-to-one)
-
-```
-fact_sales[stock_code]    → dim_product[stock_code]
-fact_sales[customer_id]   → dim_customer[customer_id]
-fact_sales[invoice_date]  → dim_date[date]
-fact_returns[stock_code]  → dim_product[stock_code]
-fact_returns[invoice_date]→ dim_date[date]
+```DAX
+Revenue = SUM ( sales[revenue] )
+Orders = DISTINCTCOUNT ( sales[invoice] )
+Avg Order Value = DIVIDE ( [Revenue], [Orders] )
+Customers = DISTINCTCOUNT ( sales[customer_id] )
+Revenue LY = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+YoY % = DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+Returns = SUM ( returns[returned_value] )
+Return Rate % = DIVIDE ( [Returns], [Revenue] )
 ```
 
-## 3. DAX measures
+## Pages
 
-See [`measures.dax`](measures.dax). They mirror the SQL KPI definitions in `sql/03_kpi_views.sql`.
-
-## 4. Suggested pages
-
-1. **Executive overview:** KPI cards (Revenue, Orders, AOV, Active customers, Return rate)
-   with YoY %, monthly revenue line (this year vs last year), slicer on country.
-2. **Products:** ABC table, top 20 products, Pareto chart.
-3. **Customers:** new vs returning revenue, cohort retention matrix.
-4. **Data quality:** table from `dq.check_results` so users can see what was excluded and why.
+1. **Overview:** cards (Revenue, Orders, Avg Order Value, Return Rate), monthly revenue line this year vs last year, country slicer.
+2. **Products & countries:** top 10 products, revenue by country (map or bar).
