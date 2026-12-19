@@ -1,0 +1,106 @@
+table sales
+	lineageTag: b15ebdb8-7f7b-41d9-85e4-d349b7571c17
+
+	measure Revenue = SUM ( sales[line_revenue] )
+		formatString: "£"#,0
+		lineageTag: 0718ede2-64c6-4a5e-979e-1a54d2a9bcbd
+
+	measure Orders = DISTINCTCOUNT ( sales[invoice] )
+		formatString: #,0
+		lineageTag: 26bfb860-a5c4-4746-aa1c-2d52aa4f394a
+
+	measure 'Avg Order Value' = DIVIDE ( [Revenue], [Orders] )
+		formatString: "£"#,0.00
+		lineageTag: a01581ea-1094-49a7-9029-18212f7f5b8b
+
+	measure Customers = DISTINCTCOUNTNOBLANK ( sales[customer_id] )
+		formatString: #,0
+		lineageTag: 393e5b05-e088-4507-a30d-39879f7fadfb
+
+	measure 'Revenue LY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+		formatString: "£"#,0
+		lineageTag: ef9453ec-2b8e-43d8-8750-9f64adf58a03
+
+	measure 'YoY %' = DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+		formatString: 0.0%
+		lineageTag: 3db2a15f-b2cb-4b2e-b7cf-934965bf22bd
+
+	measure 'Returned Value' = SUM ( returns[returned_value] )
+		formatString: "£"#,0
+		lineageTag: 4831106c-5c73-4b1b-94fa-51011d8545af
+
+	measure 'Return Rate %' = DIVIDE ( [Returned Value], [Revenue] )
+		formatString: 0.0%
+		lineageTag: 14a4ed1a-c73a-4ad7-9a12-0a6408801c72
+
+	measure 'UK Share %' = DIVIDE ( CALCULATE ( [Revenue], Country[Country] = "United Kingdom" ), CALCULATE ( [Revenue], ALL ( Country ) ) )
+		formatString: 0.0%
+		lineageTag: 234dcfc0-1b13-44f1-80ba-8d20545e8144
+
+	column invoice
+		dataType: string
+		lineageTag: 96711801-4bf4-4f0f-8b88-c44d29236c7f
+		summarizeBy: none
+		sourceColumn: invoice
+
+	column stock_code
+		dataType: string
+		lineageTag: 094d4ae1-385f-433d-8be3-c10c1da85e62
+		summarizeBy: none
+		sourceColumn: stock_code
+
+	column description
+		dataType: string
+		lineageTag: 470c77b0-743a-4921-896f-28e679d15cdb
+		summarizeBy: none
+		sourceColumn: description
+
+	column quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9541a5c2-e727-455c-b6ad-122ff38b588b
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column line_revenue
+		dataType: double
+		formatString: "£"#,0.00
+		lineageTag: ba7104b9-1144-4325-ab10-5f932e33ea05
+		summarizeBy: sum
+		sourceColumn: revenue
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: faaf4b1f-952d-4e76-98e3-1fbb4f8ef599
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 789249bc-2868-4531-bd10-c635c8f0cae3
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column country
+		dataType: string
+		isHidden
+		lineageTag: 3ab402db-4468-4f3f-8d75-920732efdbf9
+		summarizeBy: none
+		sourceColumn: country
+
+	partition sales = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost\SQLEXPRESS", "OnlineRetail"),
+				    Data = Source{[Schema="dbo",Item="sales"]}[Data],
+				    Kept = Table.SelectColumns(Data, {"invoice", "stock_code", "description", "quantity", "revenue", "order_date", "customer_id", "country"})
+				in
+				    Kept
+
+	annotation PBI_ResultType = Table
+

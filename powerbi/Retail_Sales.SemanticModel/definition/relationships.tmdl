@@ -1,0 +1,16 @@
+relationship sales_calendar
+	fromColumn: sales.order_date
+	toColumn: Calendar.Date
+
+relationship returns_calendar
+	fromColumn: returns.return_date
+	toColumn: Calendar.Date
+
+relationship sales_country
+	fromColumn: sales.country
+	toColumn: Country.Country
+
+relationship returns_country
+	fromColumn: returns.country
+	toColumn: Country.Country
+

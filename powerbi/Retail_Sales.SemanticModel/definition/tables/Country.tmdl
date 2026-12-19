@@ -1,0 +1,21 @@
+table Country
+	lineageTag: 1b2db40a-d247-4cce-922c-c9ba8e646918
+
+	column Country
+		dataType: string
+		lineageTag: e3a2ac02-acbc-4ac4-998f-259a3cb87f82
+		summarizeBy: none
+		sourceColumn: Country
+
+	partition Country = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost\SQLEXPRESS", "OnlineRetail"),
+				    S = Table.SelectColumns(Source{[Schema="dbo",Item="sales"]}[Data], {"country"}),
+				    R = Table.SelectColumns(Source{[Schema="dbo",Item="returns"]}[Data], {"country"}),
+				    Both = Table.Distinct(Table.Combine({S, R})),
+				    Renamed = Table.RenameColumns(Both, {{"country", "Country"}})
+				in
+				    Renamed
+

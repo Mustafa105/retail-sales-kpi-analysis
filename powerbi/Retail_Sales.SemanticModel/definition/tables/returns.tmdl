@@ -1,0 +1,68 @@
+table returns
+	lineageTag: cc2a77b6-c5de-481a-897d-8a899fd44371
+
+	column invoice
+		dataType: string
+		lineageTag: ae9080f5-fc89-437f-b780-7f8a9079424c
+		summarizeBy: none
+		sourceColumn: invoice
+
+	column stock_code
+		dataType: string
+		lineageTag: 32bf6224-cce9-4639-88bc-1c4aaa5d0f1f
+		summarizeBy: none
+		sourceColumn: stock_code
+
+	column description
+		dataType: string
+		lineageTag: 67b5f1bb-c853-494f-92a2-c9845955b245
+		summarizeBy: none
+		sourceColumn: description
+
+	column quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: c855955b-1dc2-4607-a818-e250ce7e8367
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column returned_value
+		dataType: double
+		formatString: "£"#,0.00
+		lineageTag: 2a011dfa-ec04-4732-a620-40c16663e00b
+		summarizeBy: sum
+		sourceColumn: returned_value
+
+	column return_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c119098b-6dbd-465f-b897-b4ef34ef80cc
+		summarizeBy: none
+		sourceColumn: return_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a309feb9-bc8a-4183-bd9d-c4283d636bbe
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column country
+		dataType: string
+		isHidden
+		lineageTag: 8efb6d05-090c-44ef-b921-48aadcbd21ac
+		summarizeBy: none
+		sourceColumn: country
+
+	partition returns = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost\SQLEXPRESS", "OnlineRetail"),
+				    Data = Source{[Schema="dbo",Item="returns"]}[Data],
+				    Kept = Table.SelectColumns(Data, {"invoice", "stock_code", "description", "quantity", "returned_value", "return_date", "customer_id", "country"})
+				in
+				    Kept
+

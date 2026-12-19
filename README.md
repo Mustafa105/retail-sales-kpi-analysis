@@ -7,7 +7,9 @@ what's going wrong. I can't share that work, so I did a similar analysis on a pu
 The data is about 1 million sales lines from a UK online shop that sells gifts and homeware,
 mostly to small businesses (Dec 2009 to Dec 2011).
 
-**Tools:** SQL Server for loading, cleaning and the analysis. R for the charts. A Power BI version is in progress ([`powerbi/`](powerbi/)).
+**Tools:** SQL Server for loading, cleaning and the analysis. R for the charts. Power BI for the dashboard ([`powerbi/`](powerbi/)).
+
+![Power BI overview page](images/powerbi_overview.jpg)
 
 ## Questions
 
@@ -73,7 +75,7 @@ sql/01_load_data.sql      creates the database and loads the file
 sql/02_data_cleaning.sql  checks + clean `sales` and `returns` tables
 sql/03_analysis.sql       the queries for each question
 R/charts.R                charts from the saved query results (outputs/)
-powerbi/                  dashboard (in progress)
+powerbi/                  Power BI dashboard (.pbix + project files)
 ```
 
 ## How to run
@@ -81,6 +83,7 @@ powerbi/                  dashboard (in progress)
 1. Download the data (see [`data/README.md`](data/README.md)) and run `R/convert_to_csv.R`.
 2. Run the three SQL files in order in SSMS. Change the file path in `01_load_data.sql` first.
 3. Save the results of queries Q1, Q2, Q4 and Q5 as CSV in `outputs/`, then run `R/charts.R`.
+4. Open `powerbi/Retail_Sales.pbix` in Power BI Desktop and click Refresh (it reads the `sales` and `returns` tables).
 
 ## Limitations
 

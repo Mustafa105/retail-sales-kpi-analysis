@@ -1,0 +1,51 @@
+table Calendar
+	lineageTag: 347d3f9e-fe11-4e57-a330-6e97507617fe
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 350a5d8d-7b62-4ee4-ae15-a77ed1067032
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: bf2e215e-bcda-4d80-857b-3e71b31a5568
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 398e5dd7-e362-4136-8e6b-a3d4c35843f6
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: a13ffc90-35fb-437c-a9fa-281ff823fcc5
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Start'
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Start = #date(2009, 12, 1),
+				    Dates = List.Dates(Start, Duration.Days(#date(2011, 12, 9) - Start) + 1, #duration(1, 0, 0, 0)),
+				    T0 = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+				    T1 = Table.AddColumn(T0, "Year", each Date.Year([Date]), Int64.Type),
+				    T2 = Table.AddColumn(T1, "Month Start", each Date.StartOfMonth([Date]), type date),
+				    T3 = Table.AddColumn(T2, "Month", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
+				    Typed = Table.TransformColumnTypes(T3, {{"Date", type date}})
+				in
+				    Typed
+
