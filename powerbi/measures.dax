@@ -1,0 +1,53 @@
+// ============================================================================
+// DAX measures for the Retail Sales KPI dashboard
+// Same definitions as sql/03_kpi_views.sql
+// ============================================================================
+
+Revenue =
+SUM ( fact_sales[revenue] )
+
+Orders =
+DISTINCTCOUNT ( fact_sales[invoice] )
+
+Average Order Value =
+DIVIDE ( [Revenue], [Orders] )
+
+Active Customers =
+CALCULATE (
+    DISTINCTCOUNT ( fact_sales[customer_id] ),
+    NOT ISBLANK ( fact_sales[customer_id] )
+)
+
+Revenue LY =
+CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+Revenue YoY % =
+DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+
+Revenue PM =
+CALCULATE ( [Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+
+Revenue MoM % =
+DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )
+
+Returned Value =
+SUM ( fact_returns[returned_value] )
+
+Return Rate % =
+DIVIDE ( [Returned Value], [Revenue] )
+
+Revenue Share of Total % =
+DIVIDE ( [Revenue], CALCULATE ( [Revenue], ALL ( dim_product ) ) )
+
+// Customers whose first purchase month equals the month in context
+New Customers =
+VAR _monthStart = MIN ( dim_date[date] )
+VAR _monthEnd   = MAX ( dim_date[date] )
+RETURN
+    COUNTROWS (
+        FILTER (
+            dim_customer,
+            dim_customer[first_purchase_date] >= _monthStart
+                && dim_customer[first_purchase_date] <= _monthEnd
+        )
+    )

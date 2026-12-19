@@ -1,0 +1,8 @@
+data/*
+!data/README.md
+*.tsv
+*.xlsx
+*.zip
+.Rhistory
+.RData
+.Rproj.user/
