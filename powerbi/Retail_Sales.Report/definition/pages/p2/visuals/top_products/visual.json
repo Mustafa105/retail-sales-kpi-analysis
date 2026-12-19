@@ -3,10 +3,10 @@
   "name": "top_products",
   "position": {
     "x": 20,
-    "y": 90,
-    "z": 3000,
-    "height": 610,
-    "width": 700
+    "y": 86,
+    "z": 2800,
+    "height": 614,
+    "width": 410
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -19,14 +19,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "sales"
+                      "Entity": "Product"
                     }
                   },
-                  "Property": "description"
+                  "Property": "Product"
                 }
               },
-              "queryRef": "sales.description",
-              "nativeQueryRef": "description",
+              "queryRef": "Product.Product",
+              "nativeQueryRef": "Product",
               "active": true
             }
           ]
@@ -82,9 +82,84 @@
             }
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "55L"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E1DFDD'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "6D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -99,6 +174,31 @@
               "expr": {
                 "Literal": {
                   "Value": "'Top 10 products by revenue'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252423'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -116,10 +216,10 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "sales"
+                "Entity": "Product"
               }
             },
-            "Property": "description"
+            "Property": "Product"
           }
         },
         "type": "TopN",
@@ -135,7 +235,7 @@
                     "From": [
                       {
                         "Name": "s",
-                        "Entity": "sales",
+                        "Entity": "Product",
                         "Type": 0
                       },
                       {
@@ -152,7 +252,7 @@
                               "Source": "s"
                             }
                           },
-                          "Property": "description"
+                          "Property": "Product"
                         },
                         "Name": "field"
                       }
@@ -180,7 +280,7 @@
             },
             {
               "Name": "t",
-              "Entity": "sales",
+              "Entity": "Product",
               "Type": 0
             }
           ],
@@ -196,7 +296,7 @@
                             "Source": "t"
                           }
                         },
-                        "Property": "description"
+                        "Property": "Product"
                       }
                     }
                   ],

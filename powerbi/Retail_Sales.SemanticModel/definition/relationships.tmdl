@@ -14,3 +14,20 @@ relationship returns_country
 	fromColumn: returns.country
 	toColumn: Country.Country
 
+relationship sales_product
+	fromColumn: sales.stock_code
+	toColumn: Product.stock_code
+
+relationship returns_product
+	fromColumn: returns.stock_code
+	toColumn: Product.stock_code
+
+relationship sales_customer
+	fromColumn: sales.customer_id
+	toColumn: Customer.customer_id
+
+relationship 7333ac6e-427f-474d-9a8e-53dffa6bd6c0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Customer.'First Order Date'
+	toColumn: LocalDateTable_fae697cb-1f97-4d13-9a42-7d0b4f825043.Date
+

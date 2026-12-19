@@ -55,6 +55,32 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 800.537201968137,
+            "y": 202.13744866226688
+          },
+          "nodeIndex": "Customer",
+          "nodeLineageTag": "8c1646b3-c934-448e-bfdd-b7d4c031b63b",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1084.537201968137,
+            "y": 262.13744866226688
+          },
+          "nodeIndex": "Product",
+          "nodeLineageTag": "81ce7efb-b543-408f-b4ea-b418a26d0df5",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

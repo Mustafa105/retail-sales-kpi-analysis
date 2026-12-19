@@ -1,0 +1,83 @@
+table Customer
+	lineageTag: 8c1646b3-c934-448e-bfdd-b7d4c031b63b
+
+	column customer_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 5b8660e6-02a5-46ae-82f8-8a00fd9dd2c5
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column 'First Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f7442bd9-c033-4c5d-b526-a89d673a491c
+		summarizeBy: none
+		sourceColumn: First Order Date
+
+		variation Variation
+			isDefault
+			relationship: 7333ac6e-427f-474d-9a8e-53dffa6bd6c0
+			defaultHierarchy: LocalDateTable_fae697cb-1f97-4d13-9a42-7d0b4f825043.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: eb400abd-579a-4387-baf0-4bb4c39902e6
+		summarizeBy: sum
+		sourceColumn: Orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lifetime Revenue'
+		dataType: double
+		formatString: "£"#,0.00
+		lineageTag: 0c8b9a18-60c3-4252-a8ec-b547e540ec85
+		summarizeBy: sum
+		sourceColumn: Lifetime Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Country'
+		dataType: string
+		lineageTag: 39108b03-e78c-4178-8d7b-21792d2f7381
+		summarizeBy: none
+		sourceColumn: Customer Country
+
+	column 'Segment Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6498eca2-5cef-4007-8423-c318467cadde
+		summarizeBy: sum
+		sourceColumn: Segment Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		lineageTag: 6e42447c-d420-432e-9426-b8f184b35ff6
+		summarizeBy: none
+		sourceColumn: Segment
+		sortByColumn: 'Segment Order'
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost\SQLEXPRESS", "OnlineRetail"),
+				    S = Table.SelectColumns(Source{[Schema="dbo",Item="sales"]}[Data], {"customer_id", "invoice", "order_date", "revenue", "country"}),
+				    Known = Table.SelectRows(S, each [customer_id] <> null),
+				    Grouped = Table.Group(Known, {"customer_id"}, {
+				        {"First Order Date", each List.Min([order_date]), type date},
+				        {"Orders", each List.Count(List.Distinct([invoice])), Int64.Type},
+				        {"Lifetime Revenue", each List.Sum([revenue]), type number},
+				        {"Customer Country", each List.Max([country]), type text}}),
+				    Seg = Table.AddColumn(Grouped, "Segment", each if [Orders] = 1 then "1 order" else if [Orders] <= 4 then "2–4 orders" else if [Orders] <= 9 then "5–9 orders" else "10+ orders", type text),
+				    SegN = Table.AddColumn(Seg, "Segment Order", each if [Orders] = 1 then 1 else if [Orders] <= 4 then 2 else if [Orders] <= 9 then 3 else 4, Int64.Type)
+				in
+				    SegN
+

@@ -1,0 +1,30 @@
+table Product
+	lineageTag: 81ce7efb-b543-408f-b4ea-b418a26d0df5
+
+	column stock_code
+		dataType: string
+		isHidden
+		lineageTag: 229c20c9-5971-4005-a34f-aeffba5c16a4
+		summarizeBy: none
+		sourceColumn: stock_code
+
+	column Product
+		dataType: string
+		lineageTag: 264e4e9b-6f38-45ac-a80f-a2a36eee93d7
+		summarizeBy: none
+		sourceColumn: Product
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("localhost\SQLEXPRESS", "OnlineRetail"),
+				    S = Table.SelectColumns(Source{[Schema="dbo",Item="sales"]}[Data], {"stock_code", "description"}),
+				    R = Table.SelectColumns(Source{[Schema="dbo",Item="returns"]}[Data], {"stock_code", "description"}),
+				    Both = Table.Buffer(Table.Combine({S, R})),
+				    Grouped = Table.Group(Both, {"stock_code"}, {{"Product", each List.Max([description]), type text}}, GroupKind.Global, Comparer.OrdinalIgnoreCase),
+				    Filled = Table.AddColumn(Grouped, "Name", each if [Product] = null or [Product] = "" then [stock_code] else [Product], type text),
+				    Result = Table.RenameColumns(Table.RemoveColumns(Filled, {"Product"}), {{"Name", "Product"}})
+				in
+				    Result
+

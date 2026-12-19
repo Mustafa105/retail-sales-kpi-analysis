@@ -1,78 +1,140 @@
 table sales
-	lineageTag: b15ebdb8-7f7b-41d9-85e4-d349b7571c17
+	lineageTag: d96d3cb0-f7d4-48b5-b3c5-4e1b72ddfaa2
 
 	measure Revenue = SUM ( sales[line_revenue] )
 		formatString: "£"#,0
-		lineageTag: 0718ede2-64c6-4a5e-979e-1a54d2a9bcbd
+		displayFolder: 1 Sales
+		lineageTag: 58964881-5cdb-4e95-8c3e-bc59b47780da
 
 	measure Orders = DISTINCTCOUNT ( sales[invoice] )
 		formatString: #,0
-		lineageTag: 26bfb860-a5c4-4746-aa1c-2d52aa4f394a
+		displayFolder: 1 Sales
+		lineageTag: cf610c24-ab0a-4220-b4c4-91cd338a5726
 
 	measure 'Avg Order Value' = DIVIDE ( [Revenue], [Orders] )
 		formatString: "£"#,0.00
-		lineageTag: a01581ea-1094-49a7-9029-18212f7f5b8b
+		displayFolder: 1 Sales
+		lineageTag: c022d893-d220-4353-8dfd-6cc862169539
 
 	measure Customers = DISTINCTCOUNTNOBLANK ( sales[customer_id] )
 		formatString: #,0
-		lineageTag: 393e5b05-e088-4507-a30d-39879f7fadfb
+		displayFolder: 2 Customers
+		lineageTag: eeaea9a5-8e0f-47a1-a6e2-8c1d1ad2b6b0
 
-	measure 'Revenue LY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+	measure 'Revenue LY' = VAR d1 = MIN ( 'Calendar'[Date] ) VAR d2 = MAX ( 'Calendar'[Date] ) VAR first = CALCULATE ( MIN ( 'Calendar'[Date] ), REMOVEFILTERS ( 'Calendar' ) ) RETURN IF ( EDATE ( d1, -12 ) >= first, CALCULATE ( [Revenue], REMOVEFILTERS ( 'Calendar' ), DATESBETWEEN ( 'Calendar'[Date], EDATE ( d1, -12 ), EDATE ( d2, -12 ) ) ) )
 		formatString: "£"#,0
-		lineageTag: ef9453ec-2b8e-43d8-8750-9f64adf58a03
+		displayFolder: 1 Sales
+		lineageTag: 90be2781-4385-4f15-aa18-b6ea9787a792
 
-	measure 'YoY %' = DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
-		formatString: 0.0%
-		lineageTag: 3db2a15f-b2cb-4b2e-b7cf-934965bf22bd
+	measure 'YoY %' = VAR y = MAX ( 'Calendar'[Year] ) VAR cur = CALCULATE ( [Revenue], 'Calendar'[Year] = y ) VAR prev = CALCULATE ( [Revenue LY], 'Calendar'[Year] = y ) RETURN DIVIDE ( cur - prev, prev )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+		lineageTag: b7af6f24-63aa-4ae1-8b9c-c446fc172c8e
 
 	measure 'Returned Value' = SUM ( returns[returned_value] )
 		formatString: "£"#,0
-		lineageTag: 4831106c-5c73-4b1b-94fa-51011d8545af
+		displayFolder: 3 Returns
+		lineageTag: 1124dcf7-f52e-4a05-8d19-1a4c24c4e15b
 
 	measure 'Return Rate %' = DIVIDE ( [Returned Value], [Revenue] )
-		formatString: 0.0%
-		lineageTag: 14a4ed1a-c73a-4ad7-9a12-0a6408801c72
+		formatString: 0.00%
+		displayFolder: 3 Returns
+		lineageTag: e0e91309-8672-4ec2-a9c8-fd5af83888de
 
-	measure 'UK Share %' = DIVIDE ( CALCULATE ( [Revenue], Country[Country] = "United Kingdom" ), CALCULATE ( [Revenue], ALL ( Country ) ) )
+	measure 'UK Share %' = DIVIDE ( CALCULATE ( [Revenue], Country[Market] = "UK" ), CALCULATE ( [Revenue], ALL ( Country ) ) )
 		formatString: 0.0%
-		lineageTag: 234dcfc0-1b13-44f1-80ba-8d20545e8144
+		displayFolder: 4 Share
+		lineageTag: 79af2e5d-fb5c-43b1-8707-45f95cfa143a
+
+	measure Units = SUM ( sales[quantity] )
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: ffbad63c-e408-4a31-91cf-06d6875dc322
+
+	measure 'Units per Order' = DIVIDE ( [Units], [Orders] )
+		formatString: #,0.0
+		displayFolder: 1 Sales
+		lineageTag: 06cffd1b-7000-4ccc-ab1f-0ba81da866d7
+
+	measure 'Customer Revenue' = CALCULATE ( [Revenue], NOT ISBLANK ( sales[customer_id] ) )
+		formatString: "£"#,0
+		displayFolder: 2 Customers
+		lineageTag: c5d7d17b-b905-4721-ae90-d8ceea9d749d
+
+	measure 'Orders per Customer' = DIVIDE ( CALCULATE ( [Orders], NOT ISBLANK ( sales[customer_id] ) ), [Customers] )
+		formatString: #,0.0
+		displayFolder: 2 Customers
+		lineageTag: 68362414-e72f-4c93-896a-321efac6aee2
+
+	measure 'New Customers' = CALCULATE ( DISTINCTCOUNTNOBLANK ( sales[customer_id] ), sales[Customer Type] = "New" )
+		formatString: #,0
+		displayFolder: 2 Customers
+		lineageTag: 248a2f4c-df15-4b80-aa19-0f22fd1976e5
+
+	measure 'Repeat Customer Rate %' = DIVIDE ( CALCULATE ( [Customers], Customer[Orders] > 1 ), [Customers] )
+		formatString: 0.0%
+		displayFolder: 2 Customers
+		lineageTag: 7646841d-c769-4980-b23f-1fb866fa610a
+
+	measure 'Revenue per Customer' = DIVIDE ( CALCULATE ( [Revenue], NOT ISBLANK ( sales[customer_id] ) ), [Customers] )
+		formatString: "£"#,0
+		displayFolder: 2 Customers
+		lineageTag: 95e341ed-f9f8-4462-83e1-dd0e97961feb
+
+	measure 'Returning Customer Revenue %' = DIVIDE ( CALCULATE ( [Revenue], sales[Customer Type] = "Returning" ), CALCULATE ( [Revenue], sales[Customer Type] <> "Unknown" ) )
+		formatString: 0.0%
+		displayFolder: 2 Customers
+		lineageTag: fd9684b2-0e40-4c34-80fa-093597912814
+
+	measure 'Returned Units' = SUM ( returns[quantity] )
+		formatString: #,0
+		displayFolder: 3 Returns
+		lineageTag: b7be43f5-7811-4fa8-8498-61b5e76e380c
+
+	measure 'Top 10 Products Share %' = DIVIDE ( CALCULATE ( [Revenue], TOPN ( 10, ALL ( Product[Product] ), [Revenue] ) ), CALCULATE ( [Revenue], ALL ( Product ) ) )
+		formatString: 0.0%
+		displayFolder: 4 Share
+		lineageTag: 510ba76b-aa29-458c-b09d-ba2f5db099d8
 
 	column invoice
 		dataType: string
-		lineageTag: 96711801-4bf4-4f0f-8b88-c44d29236c7f
+		lineageTag: ecb87685-647b-4574-b706-467cb7527c5d
 		summarizeBy: none
 		sourceColumn: invoice
 
 	column stock_code
 		dataType: string
-		lineageTag: 094d4ae1-385f-433d-8be3-c10c1da85e62
+		isHidden
+		lineageTag: 4f61c61d-93da-40e9-b56b-08093405081d
 		summarizeBy: none
 		sourceColumn: stock_code
 
 	column description
 		dataType: string
-		lineageTag: 470c77b0-743a-4921-896f-28e679d15cdb
+		isHidden
+		lineageTag: ffebd7cb-7960-4da3-ab6b-284406765d99
 		summarizeBy: none
 		sourceColumn: description
 
 	column quantity
 		dataType: int64
 		formatString: #,0
-		lineageTag: 9541a5c2-e727-455c-b6ad-122ff38b588b
+		lineageTag: 03505487-ac17-4325-9a54-5ab83f031cf4
 		summarizeBy: sum
 		sourceColumn: quantity
 
 	column line_revenue
 		dataType: double
 		formatString: "£"#,0.00
-		lineageTag: ba7104b9-1144-4325-ab10-5f932e33ea05
+		lineageTag: faf9f44f-1619-472f-b23b-693ad927fae4
 		summarizeBy: sum
 		sourceColumn: revenue
 
 	column order_date
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
-		lineageTag: faaf4b1f-952d-4e76-98e3-1fbb4f8ef599
+		lineageTag: 5ae84b32-382b-4d3b-9cf0-e75954452320
 		summarizeBy: none
 		sourceColumn: order_date
 
@@ -80,17 +142,30 @@ table sales
 
 	column customer_id
 		dataType: int64
+		isHidden
 		formatString: 0
-		lineageTag: 789249bc-2868-4531-bd10-c635c8f0cae3
+		lineageTag: 3460ff33-8139-4dcc-913d-187876f7a3f4
 		summarizeBy: none
 		sourceColumn: customer_id
 
 	column country
 		dataType: string
 		isHidden
-		lineageTag: 3ab402db-4468-4f3f-8d75-920732efdbf9
+		lineageTag: 83699393-e04a-4262-ac1f-d2df4b1f9da1
 		summarizeBy: none
 		sourceColumn: country
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: e17e18b3-1342-4b2a-8310-51c7e084b173
+		summarizeBy: none
+		sourceColumn: Hour
+
+	column 'Customer Type' = IF ( ISBLANK ( sales[customer_id] ), "Unknown", IF ( EOMONTH ( sales[order_date], 0 ) = EOMONTH ( RELATED ( Customer[First Order Date] ), 0 ), "New", "Returning" ) )
+		dataType: string
+		lineageTag: 777fd535-52c7-4850-98ab-578bf39ba88c
+		summarizeBy: none
 
 	partition sales = m
 		mode: import
@@ -98,9 +173,9 @@ table sales
 				let
 				    Source = Sql.Database("localhost\SQLEXPRESS", "OnlineRetail"),
 				    Data = Source{[Schema="dbo",Item="sales"]}[Data],
-				    Kept = Table.SelectColumns(Data, {"invoice", "stock_code", "description", "quantity", "revenue", "order_date", "customer_id", "country"})
+				    Kept = Table.SelectColumns(Data, {"invoice", "stock_code", "description", "quantity", "revenue", "invoice_date", "order_date", "customer_id", "country"}),
+				    WithHour = Table.AddColumn(Kept, "Hour", each Time.Hour([invoice_date]), Int64.Type),
+				    Result = Table.RemoveColumns(WithHour, {"invoice_date"})
 				in
-				    Kept
-
-	annotation PBI_ResultType = Table
+				    Result
 

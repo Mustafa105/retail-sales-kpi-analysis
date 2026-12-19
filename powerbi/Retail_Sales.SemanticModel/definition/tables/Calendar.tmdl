@@ -1,12 +1,12 @@
 table Calendar
-	lineageTag: 347d3f9e-fe11-4e57-a330-6e97507617fe
+	lineageTag: e7ed0308-43e9-457c-bdd5-a1b48ed5c3ef
 	dataCategory: Time
 
 	column Date
 		dataType: dateTime
 		isKey
 		formatString: Long Date
-		lineageTag: 350a5d8d-7b62-4ee4-ae15-a77ed1067032
+		lineageTag: 77f8b2ef-7d3f-4409-81ad-319938c2e486
 		summarizeBy: none
 		sourceColumn: Date
 
@@ -15,14 +15,14 @@ table Calendar
 	column Year
 		dataType: int64
 		formatString: 0
-		lineageTag: bf2e215e-bcda-4d80-857b-3e71b31a5568
+		lineageTag: b06348d0-127b-49b6-9dc8-f709e0306d33
 		summarizeBy: none
 		sourceColumn: Year
 
 	column 'Month Start'
 		dataType: dateTime
 		formatString: mmm yyyy
-		lineageTag: 398e5dd7-e362-4136-8e6b-a3d4c35843f6
+		lineageTag: cd3aedc0-57eb-4a21-8516-a872bbc50a5f
 		summarizeBy: none
 		sourceColumn: Month Start
 
@@ -30,10 +30,46 @@ table Calendar
 
 	column Month
 		dataType: string
-		lineageTag: a13ffc90-35fb-437c-a9fa-281ff823fcc5
+		lineageTag: c1b4d775-69bb-46b6-98a1-381667fd0508
 		summarizeBy: none
 		sourceColumn: Month
 		sortByColumn: 'Month Start'
+
+	column Quarter
+		dataType: string
+		lineageTag: 9e137da5-2fa4-4ec6-b16e-3f138bd4f649
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d5c13149-8c02-459b-b9fc-d609737f0749
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 2b84107e-5e16-4794-a587-6053887f6ff3
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Number'
+
+	column 'Weekday Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 53b21b12-6d0a-4999-bc64-224e2cbf4749
+		summarizeBy: none
+		sourceColumn: Weekday Number
+
+	column Weekday
+		dataType: string
+		lineageTag: d2481368-cd5f-4f73-be4f-737ddc411fe7
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday Number'
 
 	partition Calendar = m
 		mode: import
@@ -42,10 +78,15 @@ table Calendar
 				    Start = #date(2009, 12, 1),
 				    Dates = List.Dates(Start, Duration.Days(#date(2011, 12, 9) - Start) + 1, #duration(1, 0, 0, 0)),
 				    T0 = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
-				    T1 = Table.AddColumn(T0, "Year", each Date.Year([Date]), Int64.Type),
-				    T2 = Table.AddColumn(T1, "Month Start", each Date.StartOfMonth([Date]), type date),
-				    T3 = Table.AddColumn(T2, "Month", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
-				    Typed = Table.TransformColumnTypes(T3, {{"Date", type date}})
+				    T1 = Table.TransformColumnTypes(T0, {{"Date", type date}}),
+				    T2 = Table.AddColumn(T1, "Year", each Date.Year([Date]), Int64.Type),
+				    T3 = Table.AddColumn(T2, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    T4 = Table.AddColumn(T3, "Month Start", each Date.StartOfMonth([Date]), type date),
+				    T5 = Table.AddColumn(T4, "Month", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
+				    T6 = Table.AddColumn(T5, "Month Number", each Date.Month([Date]), Int64.Type),
+				    T7 = Table.AddColumn(T6, "Month Name", each Date.ToText([Date], "MMM", "en-US"), type text),
+				    T8 = Table.AddColumn(T7, "Weekday Number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    T9 = Table.AddColumn(T8, "Weekday", each Date.ToText([Date], "ddd", "en-US"), type text)
 				in
-				    Typed
+				    T9
 

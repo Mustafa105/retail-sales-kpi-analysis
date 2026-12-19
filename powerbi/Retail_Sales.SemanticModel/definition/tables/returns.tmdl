@@ -1,42 +1,45 @@
 table returns
-	lineageTag: cc2a77b6-c5de-481a-897d-8a899fd44371
+	lineageTag: faac94a7-1b74-4f75-8f46-34d20f4cbb58
 
 	column invoice
 		dataType: string
-		lineageTag: ae9080f5-fc89-437f-b780-7f8a9079424c
+		lineageTag: fef1532e-3b0e-4399-ad1e-feda7934ee0a
 		summarizeBy: none
 		sourceColumn: invoice
 
 	column stock_code
 		dataType: string
-		lineageTag: 32bf6224-cce9-4639-88bc-1c4aaa5d0f1f
+		isHidden
+		lineageTag: b7c77684-db50-4571-8e0d-e9c96599777c
 		summarizeBy: none
 		sourceColumn: stock_code
 
 	column description
 		dataType: string
-		lineageTag: 67b5f1bb-c853-494f-92a2-c9845955b245
+		isHidden
+		lineageTag: f334c6ea-bb5b-413b-b4c3-ac6294fb9b67
 		summarizeBy: none
 		sourceColumn: description
 
 	column quantity
 		dataType: int64
 		formatString: #,0
-		lineageTag: c855955b-1dc2-4607-a818-e250ce7e8367
+		lineageTag: d0f3e61b-a970-4730-9ecc-c6626c56fdcd
 		summarizeBy: sum
 		sourceColumn: quantity
 
 	column returned_value
 		dataType: double
 		formatString: "£"#,0.00
-		lineageTag: 2a011dfa-ec04-4732-a620-40c16663e00b
+		lineageTag: bf4f0dcb-3fb9-4ed0-aca1-c7a4b818ca0f
 		summarizeBy: sum
 		sourceColumn: returned_value
 
 	column return_date
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
-		lineageTag: c119098b-6dbd-465f-b897-b4ef34ef80cc
+		lineageTag: d35fa287-3beb-4cba-9d37-343ea66ff173
 		summarizeBy: none
 		sourceColumn: return_date
 
@@ -44,15 +47,16 @@ table returns
 
 	column customer_id
 		dataType: int64
+		isHidden
 		formatString: 0
-		lineageTag: a309feb9-bc8a-4183-bd9d-c4283d636bbe
+		lineageTag: 4d2eb4d6-4c32-496f-999e-d9d469e13391
 		summarizeBy: none
 		sourceColumn: customer_id
 
 	column country
 		dataType: string
 		isHidden
-		lineageTag: 8efb6d05-090c-44ef-b921-48aadcbd21ac
+		lineageTag: 7ecef51d-6b40-4e3e-bc8a-fcb9fa7f15b7
 		summarizeBy: none
 		sourceColumn: country
 

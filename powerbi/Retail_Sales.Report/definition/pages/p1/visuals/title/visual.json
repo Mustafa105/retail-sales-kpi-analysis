@@ -3,10 +3,10 @@
   "name": "title",
   "position": {
     "x": 20,
-    "y": 8,
+    "y": 6,
     "z": 0,
-    "width": 900,
-    "height": 44
+    "width": 720,
+    "height": 40
   },
   "visual": {
     "visualType": "textbox",
@@ -22,6 +22,7 @@
                     "value": "Retail Sales Overview",
                     "textStyle": {
                       "fontSize": "20pt",
+                      "color": "#252423",
                       "fontWeight": "bold"
                     }
                   }

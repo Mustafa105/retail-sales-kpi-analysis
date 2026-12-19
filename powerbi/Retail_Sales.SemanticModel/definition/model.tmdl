@@ -7,7 +7,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["sales","returns","Calendar","Country"]
+annotation PBI_QueryOrder = ["sales","returns","Calendar","Country","Product","Customer"]
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
@@ -17,4 +17,8 @@ ref table sales
 ref table returns
 ref table Calendar
 ref table Country
+ref table Product
+ref table Customer
+ref table DateTableTemplate_d2399a69-f138-4213-a326-2c57c4b7a9d2
+ref table LocalDateTable_fae697cb-1f97-4d13-9a42-7d0b4f825043
 

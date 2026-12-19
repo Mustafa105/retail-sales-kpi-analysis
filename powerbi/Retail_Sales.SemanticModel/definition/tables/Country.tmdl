@@ -1,11 +1,17 @@
 table Country
-	lineageTag: 1b2db40a-d247-4cce-922c-c9ba8e646918
+	lineageTag: d64ec813-323d-4d40-9777-05f47d5f3de4
 
 	column Country
 		dataType: string
-		lineageTag: e3a2ac02-acbc-4ac4-998f-259a3cb87f82
+		lineageTag: 4bcf9f5d-a2c7-4590-b269-aae5c3532d72
 		summarizeBy: none
 		sourceColumn: Country
+
+	column Market
+		dataType: string
+		lineageTag: 7be1e83f-41ae-4ec3-a6f3-1e2f724ad280
+		summarizeBy: none
+		sourceColumn: Market
 
 	partition Country = m
 		mode: import
@@ -15,7 +21,8 @@ table Country
 				    S = Table.SelectColumns(Source{[Schema="dbo",Item="sales"]}[Data], {"country"}),
 				    R = Table.SelectColumns(Source{[Schema="dbo",Item="returns"]}[Data], {"country"}),
 				    Both = Table.Distinct(Table.Combine({S, R})),
-				    Renamed = Table.RenameColumns(Both, {{"country", "Country"}})
+				    Renamed = Table.RenameColumns(Both, {{"country", "Country"}}),
+				    WithMarket = Table.AddColumn(Renamed, "Market", each if [Country] = "United Kingdom" then "UK" else "Export", type text)
 				in
-				    Renamed
+				    WithMarket
 

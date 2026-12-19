@@ -3,10 +3,10 @@
   "name": "subtitle",
   "position": {
     "x": 20,
-    "y": 48,
-    "z": 1000,
-    "width": 900,
-    "height": 28
+    "y": 44,
+    "z": 2200,
+    "width": 720,
+    "height": 26
   },
   "visual": {
     "visualType": "textbox",
@@ -19,9 +19,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Online Retail II (UCI, CC BY 4.0) · Dec 2009 – 9 Dec 2011 · SQL Server → Power BI",
+                    "value": "Online Retail II (UCI, CC BY 4.0) · 1 Dec 2009 – 9 Dec 2011 · SQL Server → Power BI",
                     "textStyle": {
-                      "fontSize": "10pt",
+                      "fontSize": "9pt",
                       "color": "#605E5C"
                     }
                   }

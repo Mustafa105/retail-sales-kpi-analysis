@@ -7,7 +7,7 @@ what's going wrong. I can't share that work, so I did a similar analysis on a pu
 The data is about 1 million sales lines from a UK online shop that sells gifts and homeware,
 mostly to small businesses (Dec 2009 to Dec 2011).
 
-**Tools:** SQL Server for loading, cleaning and the analysis. R for the charts. Power BI for the dashboard ([`powerbi/`](powerbi/)).
+**Tools:** SQL Server for loading, cleaning and the analysis. R for the charts. Power BI for a 5-page dashboard by time, product, market, customer and returns ([`powerbi/`](powerbi/)).
 
 ![Power BI overview page](images/powerbi_overview.jpg)
 
@@ -75,7 +75,7 @@ sql/01_load_data.sql      creates the database and loads the file
 sql/02_data_cleaning.sql  checks + clean `sales` and `returns` tables
 sql/03_analysis.sql       the queries for each question
 R/charts.R                charts from the saved query results (outputs/)
-powerbi/                  Power BI dashboard (.pbix + project files)
+powerbi/                  Power BI dashboard, 5 pages (.pbix + project files)
 ```
 
 ## How to run
@@ -93,6 +93,3 @@ powerbi/                  Power BI dashboard (.pbix + project files)
 ---
 
 Data: Chen, D. (2012). *Online Retail II*. UCI Machine Learning Repository. CC BY 4.0.
-
-I used Claude Code (AI) to help write and debug parts of the code. The questions, the
-cleaning decisions and the conclusions are mine, and I checked the numbers against the SQL results.
